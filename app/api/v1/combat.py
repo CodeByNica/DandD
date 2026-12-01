@@ -109,7 +109,15 @@ async def update_hp(
     if not combatant or combatant.encounter_id != encounter_id:
         raise HTTPException(status_code=404, detail="Участник боя не найден")
 
-    encounter = await session.get(Encounter, encounter_id)
+    result = await session.execute(
+        select(Encounter)
+        .options(selectinload(Encounter.combatants))
+        .where(Encounter.id == encounter_id)
+    )
+    encounter = result.scalar_one_or_none()
+
+    if not encounter:
+        raise HTTPException(status_code=404, detail="Бой не найден")
 
     new_hp, is_defeated = CombatService.apply_hp_change(combatant, body.amount)
     CombatService.check_and_finish_encounter(encounter)

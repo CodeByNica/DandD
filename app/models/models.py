@@ -4,9 +4,9 @@ from datetime import datetime
 from typing import List, Optional
 from sqlalchemy import String, Integer, Boolean, ForeignKey, Enum as SQLEnum, DateTime, func, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.dialects.postgresql import UUID, JSONB
 from app.database import Base
 from pydantic import BaseModel
+from sqlalchemy import Uuid, JSON
 
 
 class EncounterStatus(str, enum.Enum):
@@ -35,7 +35,7 @@ class EventType(str, enum.Enum):
 class Character(Base):
     __tablename__ = "characters"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     type: Mapped[str] = mapped_column(String(20), default="player")  # player / npc
     initiative_modifier: Mapped[int] = mapped_column(Integer, default=0)
@@ -48,7 +48,7 @@ class Character(Base):
 class MonsterTemplate(Base):
     __tablename__ = "monster_templates"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     type: Mapped[str] = mapped_column(String(20), default="npc")
     initiative_modifier: Mapped[int] = mapped_column(Integer, default=0)
@@ -62,11 +62,11 @@ class MonsterTemplate(Base):
 class Encounter(Base):
     __tablename__ = "encounters"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     title: Mapped[str] = mapped_column(String(150), nullable=False)
     status: Mapped[EncounterStatus] = mapped_column(SQLEnum(EncounterStatus), default=EncounterStatus.DRAFT)
     current_round: Mapped[int] = mapped_column(Integer, default=1)
-    active_combatant_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), nullable=True)
+    active_combatant_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid(as_uuid=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     finished_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
@@ -77,13 +77,13 @@ class Encounter(Base):
 class Combatant(Base):
     __tablename__ = "combatants"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    encounter_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("encounters.id", ondelete="CASCADE"),
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    encounter_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("encounters.id", ondelete="CASCADE"),
                                                     nullable=False)
-    character_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True),
+    character_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid(as_uuid=True),
                                                               ForeignKey("characters.id", ondelete="SET NULL"),
                                                               nullable=True)
-    monster_template_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True),
+    monster_template_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid(as_uuid=True),
                                                                      ForeignKey("monster_templates.id",
                                                                                 ondelete="SET NULL"), nullable=True)
 
@@ -108,18 +108,18 @@ class Combatant(Base):
 class CombatEvent(Base):
     __tablename__ = "combat_events"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    encounter_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("encounters.id", ondelete="CASCADE"),
+    id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    encounter_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("encounters.id", ondelete="CASCADE"),
                                                     nullable=False)
     round: Mapped[int] = mapped_column(Integer, nullable=False)
-    actor_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True),
+    actor_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid(as_uuid=True),
                                                           ForeignKey("combatants.id", ondelete="SET NULL"),
                                                           nullable=True)
-    target_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True),
+    target_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid(as_uuid=True),
                                                            ForeignKey("combatants.id", ondelete="SET NULL"),
                                                            nullable=True)
     event_type: Mapped[EventType] = mapped_column(SQLEnum(EventType), nullable=False)
-    payload: Mapped[dict] = mapped_column(JSONB, default=dict)
+    payload: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     encounter: Mapped["Encounter"] = relationship(back_populates="events")

@@ -1,11 +1,13 @@
 from app.models.models import MonsterTemplate, Combatant, Character
+import uuid
+from typing import Optional
 
 class CombatantFactory:
     @staticmethod
     def create_from_monster_template(
         template: MonsterTemplate,
-        encounter_id: str,
-        custom_name: str = None
+        encounter_id: uuid.UUID,
+        custom_name: Optional[str] = None
     ) -> Combatant:
         """
         Создает NPC-участника на основе шаблона монстра.
@@ -25,7 +27,7 @@ class CombatantFactory:
     @staticmethod
     def create_from_character(
         character: Character,
-        encounter_id: str,
+        encounter_id: uuid.UUID,
         initiative_roll: int
     ) -> Combatant:
         """
